@@ -4,6 +4,36 @@ All notable changes to `mbes-tools` are documented here. The project follows
 [semantic versioning](https://semver.org/) (currently 0.x — minor versions may
 add features; the public API is kept backward compatible where practical).
 
+## [Unreleased]
+
+### Added (water column — ray tracing through the sound-velocity profile)
+- **`mbes_tools.wc_raytrace`** — places water-column samples by tracing each beam
+  through the sound-velocity profile instead of the straight-ray
+  `range = c·k/(2·fs)` geometry the other water-column modules use.
+  - `SoundVelocityProfile` + `read_svp()` / `iter_svp()`: the profile recorded in
+    the file (`#SVP` in `.kmall`/`.kmwcd`, `U` in `.all`/`.wcd`; falls back to the
+    same-stem companion). Extended below its last sample with the pressure
+    gradient; `harmonic_mean_speed()` for time-to-depth conversion.
+  - `RayTracer` / `BeamTable`: thin constant-speed layers (1 m default), Snell
+    parameter from the launch angle and the sound speed **at the transducer**,
+    cumulative travel time / depth / horizontal distance per beam, samples placed
+    by interpolation. Optional transducer depth and transmit tilt (crossed
+    direction cosines) so 3D-scan and pitch-steered pings get an along-track
+    position. Turning rays and samples beyond the traced depth are NaN.
+  - `trace_ping()` takes the per-beam datagram fields directly; `straight_ray()`
+    returns the old geometry for comparison.
+- **`mbes-wc-raytrace FILE`** — prints the profile summary and, for the first
+  ping's bottom detections, straight-ray against traced depth and across-track.
+- **Limits:** geometry only (amplitudes untouched); one profile per trace, no
+  horizontal sound-speed gradients; tilt handling ignores residual vessel
+  attitude at receive time and mounting angles. Not yet wired into
+  `water_column`, `water_column_geo` or `wc_viewer`, which still use straight rays.
+- **Verified:** isovelocity equals straight rays; constant-gradient profile
+  matches the analytic circular arc to < 5 cm / 20 µs over 2 km; synthetic `#SVP`
+  and `U` datagrams; real profiles from the committed fixtures; on a real EM124
+  file at 1,790 m the traced nadir depth is 22 m shallower than straight rays and
+  the ±65° beams move 80-95 m across track. 18 new tests.
+
 ## [0.19.0] - 2026-07-04
 
 ### Added (water-column mosaic — nodata gap fill)

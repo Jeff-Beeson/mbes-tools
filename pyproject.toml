@@ -58,6 +58,7 @@ mbes-wc-diagnostics = "mbes_tools.wc_diagnostics:main"
 mbes-wc-grid = "mbes_tools.water_column:main"
 mbes-wc-mosaic = "mbes_tools.water_column_geo:main"
 mbes-wc-viewer = "mbes_tools.wc_viewer:main"
+mbes-wc-raytrace = "mbes_tools.wc_raytrace:main"
 
 [project.urls]
 Repository = "https://github.com/Jeff-Beeson/mbes-tools"
